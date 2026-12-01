@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import base64
 import hashlib
 import json
 import plistlib
@@ -9,17 +10,26 @@ import sys
 import urllib.request
 import zipfile
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 from xml.etree import ElementTree
 
 
 APT_ROOT = "https://downloads.claude.ai/claude-desktop/apt/stable"
 WINDOWS_ROOT = "https://claude.ai/api/desktop/win32"
 MACOS_ROOT = "https://downloads.claude.ai/releases/darwin/universal"
+CHROME_UPDATE_ROOT = "https://clients2.google.com/service/update2/crx"
+CHROME_EXTENSION_ID = "fcoeoabgfenejglbffodgkkbkcdhcgfn"
 LINUX_ARCHITECTURES = ("amd64", "arm64")
 WINDOWS_ARCHITECTURES = ("x64", "arm64")
 MACOS_ARCHITECTURES = ("universal",)
-PLATFORMS = ("linux", "windows", "macos")
+CHROME_ARCHITECTURES = ("extension",)
+PLATFORMS = ("linux", "windows", "macos", "chrome")
+PLATFORM_ARCHITECTURES = {
+    "linux": LINUX_ARCHITECTURES,
+    "windows": WINDOWS_ARCHITECTURES,
+    "macos": MACOS_ARCHITECTURES,
+    "chrome": CHROME_ARCHITECTURES,
+}
 MANIFEST = Path("latest.json")
 DOWNLOAD_DIR = Path("downloads")
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
@@ -177,6 +187,70 @@ def official_macos_package():
     }
 
 
+def official_chrome_package():
+    params = {
+        "response": "updatecheck",
+        "prodversion": "131.0.0.0",
+        "acceptformat": "crx2,crx3",
+        "x": f"id={CHROME_EXTENSION_ID}&installsource=ondemand&uc",
+    }
+    request_url = f"{CHROME_UPDATE_ROOT}?{urlencode(params)}"
+    request = urllib.request.Request(
+        request_url,
+        headers={"User-Agent": "Mozilla/5.0 Chrome/131.0.0.0"},
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        root = ElementTree.fromstring(response.read())
+
+    app = next(
+        (
+            element
+            for element in root.iter()
+            if element.tag.endswith("app")
+            and element.attrib.get("appid") == CHROME_EXTENSION_ID
+        ),
+        None,
+    )
+    update = next(
+        (
+            element
+            for element in app
+            if element.tag.endswith("updatecheck")
+            and element.attrib.get("status") == "ok"
+        ),
+        None,
+    ) if app is not None else None
+    if update is None:
+        raise RuntimeError(f"Google returned no update for Chrome extension {CHROME_EXTENSION_ID}")
+
+    version = update.attrib.get("version", "")
+    package_url = update.attrib.get("codebase", "")
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}", version):
+        raise RuntimeError(f"Unexpected Chrome extension version: {version!r}")
+    parsed_url = urlparse(package_url)
+    if (
+        parsed_url.scheme != "https"
+        or parsed_url.hostname != "clients2.googleusercontent.com"
+    ):
+        raise RuntimeError(f"Unexpected Chrome extension package host: {package_url}")
+
+    filename = f"{CHROME_EXTENSION_ID}_{version.replace('.', '_')}_0.crx"
+    if Path(parsed_url.path).name.lower() != filename:
+        raise RuntimeError(f"Unexpected Chrome extension package path: {package_url}")
+    size = int(update.attrib.get("size", "0"))
+    sha256 = update.attrib.get("hash_sha256", "")
+    if size <= 0 or not re.fullmatch(r"[0-9a-fA-F]{64}", sha256):
+        raise RuntimeError("Google's update response has invalid package integrity metadata")
+
+    return {
+        "filename": filename,
+        "url": package_url,
+        "size": size,
+        "sha256": sha256.lower(),
+        "version": version,
+    }
+
+
 def current_platform_manifest(manifest, platform):
     if platform in manifest:
         return manifest[platform]
@@ -194,6 +268,11 @@ def check_for_update():
             "macos",
             MACOS_ARCHITECTURES,
             lambda _architecture: official_macos_package(),
+        ),
+        (
+            "chrome",
+            CHROME_ARCHITECTURES,
+            lambda _architecture: official_chrome_package(),
         ),
     ):
         packages = {arch: package_lookup(arch) for arch in architectures}
@@ -284,11 +363,53 @@ def validate_macos_zip(path, version):
             raise RuntimeError(f"Unexpected macOS app metadata in {path.name}: {info}")
 
 
+def validate_chrome_crx(path, version):
+    with path.open("rb") as package:
+        header = package.read(12)
+        if len(header) != 12 or header[:4] != b"Cr24":
+            raise RuntimeError(f"Invalid Chrome extension package header: {path.name}")
+        crx_version = int.from_bytes(header[4:8], "little")
+        if crx_version == 3:
+            zip_offset = 12 + int.from_bytes(header[8:12], "little")
+        elif crx_version == 2:
+            signature_length = int.from_bytes(package.read(4), "little")
+            zip_offset = (
+                16
+                + int.from_bytes(header[8:12], "little")
+                + signature_length
+            )
+        else:
+            raise RuntimeError(f"Unsupported CRX format version {crx_version}")
+        if zip_offset >= path.stat().st_size:
+            raise RuntimeError(f"Invalid Chrome extension package header: {path.name}")
+
+    if not zipfile.is_zipfile(path):
+        raise RuntimeError(f"Chrome extension package has no valid ZIP payload: {path.name}")
+    with zipfile.ZipFile(path) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+    if manifest.get("name") != "Claude" or manifest.get("version") != version:
+        raise RuntimeError(f"Unexpected Chrome extension manifest in {path.name}")
+    public_key = manifest.get("key")
+    if not public_key:
+        raise RuntimeError(f"Chrome extension public key is missing: {path.name}")
+    key_hash = hashlib.sha256(base64.b64decode(public_key, validate=True)).digest()[:16]
+    extension_id = "".join(
+        chr(ord("a") + nibble)
+        for byte in key_hash
+        for nibble in (byte >> 4, byte & 0x0F)
+    )
+    if extension_id != CHROME_EXTENSION_ID:
+        raise RuntimeError(
+            f"Chrome extension ID mismatch: expected {CHROME_EXTENSION_ID}, got {extension_id}"
+        )
+
+
 def remove_superseded_packages(platform, architecture, current_filename):
     patterns = {
         "linux": f"claude-desktop_*_{architecture}.deb",
         "windows": f"Claude-Desktop-*-win-{architecture}.msix",
         "macos": "Claude-Desktop-*-macos-universal.zip",
+        "chrome": f"{CHROME_EXTENSION_ID}_*.crx",
     }
     pattern = patterns[platform]
     for path in DOWNLOAD_DIR.glob(pattern):
@@ -320,9 +441,16 @@ def download_packages(platform, architectures):
                 if architecture not in WINDOWS_ARCHITECTURES or filename != expected_name:
                     raise RuntimeError(f"Unexpected Windows package filename: {filename!r}")
             else:
-                expected_name = f"Claude-Desktop-{version}-macos-universal.zip"
-                if architecture not in MACOS_ARCHITECTURES or filename != expected_name:
-                    raise RuntimeError(f"Unexpected macOS package filename: {filename!r}")
+                if platform == "macos":
+                    expected_name = f"Claude-Desktop-{version}-macos-universal.zip"
+                    if architecture not in MACOS_ARCHITECTURES or filename != expected_name:
+                        raise RuntimeError(f"Unexpected macOS package filename: {filename!r}")
+                else:
+                    expected_name = (
+                        f"{CHROME_EXTENSION_ID}_{version.replace('.', '_')}_0.crx"
+                    )
+                    if architecture not in CHROME_ARCHITECTURES or filename != expected_name:
+                        raise RuntimeError(f"Unexpected Chrome package filename: {filename!r}")
 
         destination = DOWNLOAD_DIR / filename
         temporary = destination.with_suffix(destination.suffix + ".part")
@@ -341,10 +469,14 @@ def download_packages(platform, architectures):
                 )
             if platform == "linux" and digest.hexdigest() != package["sha256"]:
                 raise RuntimeError(f"SHA-256 mismatch for {filename}")
+            if platform == "chrome" and digest.hexdigest() != package["sha256"]:
+                raise RuntimeError(f"SHA-256 mismatch for {filename}")
             if platform == "windows":
                 validate_msix(temporary, version, architecture)
             if platform == "macos":
                 validate_macos_zip(temporary, version)
+            if platform == "chrome":
+                validate_chrome_crx(temporary, version)
             temporary.replace(destination)
         finally:
             temporary.unlink(missing_ok=True)
@@ -386,7 +518,7 @@ def main():
         check_for_update()
     elif args.command == "version":
         if args.platform not in PLATFORMS or args.arch or args.all:
-            parser.error("version requires --platform linux|windows")
+            parser.error("version requires --platform linux|windows|macos|chrome")
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
         platform_manifest = current_platform_manifest(manifest, args.platform)
         if not platform_manifest:
@@ -394,14 +526,8 @@ def main():
         print(platform_manifest["version"])
     else:
         if args.platform not in PLATFORMS:
-            parser.error("download requires --platform linux|windows")
-        supported_architectures = (
-            LINUX_ARCHITECTURES
-            if args.platform == "linux"
-            else WINDOWS_ARCHITECTURES
-            if args.platform == "windows"
-            else MACOS_ARCHITECTURES
-        )
+            parser.error("download requires --platform linux|windows|macos|chrome")
+        supported_architectures = PLATFORM_ARCHITECTURES[args.platform]
         if args.all:
             selected_architectures = supported_architectures
         elif args.arch:
@@ -412,6 +538,8 @@ def main():
             selected_architectures = (local_linux_architecture(),)
         elif args.platform == "macos":
             selected_architectures = MACOS_ARCHITECTURES
+        elif args.platform == "chrome":
+            selected_architectures = CHROME_ARCHITECTURES
         else:
             selected_architectures = ("x64",)
         download_packages(args.platform, selected_architectures)
@@ -426,8 +554,8 @@ if __name__ == "__main__":
         ValueError,
         RuntimeError,
         zipfile.BadZipFile,
-        ElementTree.ParseError,
         plistlib.InvalidFileException,
+        ElementTree.ParseError,
     ) as error:
         print(f"Error: {error}", file=sys.stderr)
         sys.exit(1)

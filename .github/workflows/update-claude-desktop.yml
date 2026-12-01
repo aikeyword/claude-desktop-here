@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Check official Linux and Windows versions
+      - name: Check official package versions
         run: python3 scripts/claude_desktop.py check
 
       - name: Read platform versions
@@ -42,6 +42,7 @@ jobs:
           echo "linux=${linux}" >> "$GITHUB_OUTPUT"
           echo "windows=${windows}" >> "$GITHUB_OUTPUT"
           echo "macos=$(python3 scripts/claude_desktop.py version --platform macos)" >> "$GITHUB_OUTPUT"
+          echo "chrome=$(python3 scripts/claude_desktop.py version --platform chrome)" >> "$GITHUB_OUTPUT"
           if dpkg --compare-versions "$linux" ge "$windows"; then
             echo "release=${linux}" >> "$GITHUB_OUTPUT"
           else
@@ -55,6 +56,8 @@ jobs:
           LINUX_VERSION: ${{ steps.versions.outputs.linux }}
           WINDOWS_VERSION: ${{ steps.versions.outputs.windows }}
           MACOS_VERSION: ${{ steps.versions.outputs.macos }}
+          CHROME_VERSION: ${{ steps.versions.outputs.chrome }}
+          CHROME_EXTENSION_ID: fcoeoabgfenejglbffodgkkbkcdhcgfn
           RELEASE_VERSION: ${{ steps.versions.outputs.release }}
         run: |
           needs_assets() {
@@ -95,6 +98,13 @@ jobs:
             echo "macos=false" >> "$GITHUB_OUTPUT"
           fi
 
+          chrome_filename="${CHROME_EXTENSION_ID}_${CHROME_VERSION//./_}_0.crx"
+          if needs_assets "claude-desktop-v${RELEASE_VERSION}" "$chrome_filename"; then
+            echo "chrome=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "chrome=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Download and verify Linux packages
         if: steps.assets.outputs.linux == 'true'
         run: python3 scripts/claude_desktop.py download --platform linux --all
@@ -106,6 +116,10 @@ jobs:
       - name: Download and verify macOS package
         if: steps.assets.outputs.macos == 'true'
         run: python3 scripts/claude_desktop.py download --platform macos
+
+      - name: Download and verify Chrome extension
+        if: steps.assets.outputs.chrome == 'true'
+        run: python3 scripts/claude_desktop.py download --platform chrome
 
       - name: Sync version manifest to main
         run: |
@@ -173,6 +187,7 @@ jobs:
             gh release create "$tag" "${files[@]}" --target main \
               --title "Claude Desktop ${VERSION}" \
               --notes "Verified Claude Desktop packages from Anthropic's official release endpoints."
+          fi
 
       - name: Publish macOS package
         if: steps.assets.outputs.macos == 'true'
@@ -200,4 +215,42 @@ jobs:
               --title "Claude Desktop ${VERSION}" \
               --notes "Verified Claude Desktop macOS universal app bundle from Anthropic's official release endpoint."
           fi
+
+      - name: Publish Chrome extension
+        if: steps.assets.outputs.chrome == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.versions.outputs.chrome }}
+          RELEASE_VERSION: ${{ steps.versions.outputs.release }}
+          CHROME_EXTENSION_ID: fcoeoabgfenejglbffodgkkbkcdhcgfn
+        run: |
+          tag="claude-desktop-v${RELEASE_VERSION}"
+          file="downloads/${CHROME_EXTENSION_ID}_${VERSION//./_}_0.crx"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            assets="$(gh release view "$tag" --json assets --jq '.assets[].name')"
+            while IFS= read -r asset; do
+              case "$asset" in
+                "${CHROME_EXTENSION_ID}_"*.crx)
+                  if [[ "$asset" != "$file" ]]; then
+                    gh release delete-asset "$tag" "$asset" --yes
+                  fi
+                  ;;
+              esac
+            done <<< "$assets"
+            gh release upload "$tag" "$file" --clobber
+          else
+            gh release create "$tag" "$file" --target main \
+              --title "Claude Desktop ${RELEASE_VERSION}" \
+              --notes "Verified Claude Desktop and Chrome extension assets from official release endpoints."
           fi
+
+      - name: Mark combined desktop release as latest
+        if: >-
+          steps.assets.outputs.linux == 'true' ||
+          steps.assets.outputs.windows == 'true' ||
+          steps.assets.outputs.macos == 'true' ||
+          steps.assets.outputs.chrome == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.versions.outputs.release }}
+        run: gh release edit "claude-desktop-v${RELEASE_VERSION}" --latest

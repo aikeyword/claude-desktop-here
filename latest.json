@@ -40,5 +40,16 @@
         "size": 407313465
       }
     }
+  },
+  "chrome": {
+    "version": "1.0.109",
+    "packages": {
+      "extension": {
+        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_109_0.crx",
+        "url": "https://clients2.googleusercontent.com/crx/blobs/ARGaeZLfs02BzU3akEIJvj1zye8eLCCnxIgalMl9RCMQFIvexAN5yllUykaJoeIlvtwmr3o4RNCtWdr4iRCng1SAHuZtgoyHzcXtZPPi9Eep4yv1Ue1OU_FGRiiN505GFb-IAMZSmuU0wMw4Ne1NKLt-nKaSgQdP26-FKA/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_109_0.crx",
+        "size": 7573841,
+        "sha256": "036df34f2afb9647f42903300a381d1004b00b5a0c4db1350d5e8e8b8297a190"
+      }
+    }
   }
 }

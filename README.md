@@ -1,9 +1,9 @@
-# Claude Desktop for Linux, Windows, and macOS
+# Claude Desktop for Linux, Windows, and macOS; Claude for Chrome
 
-This repository checks Anthropic's official Linux APT, Windows MSIX, and macOS
-release endpoints daily. When a platform publishes a newer version, its
-packages are downloaded, verified, and published to a GitHub Release. The
-version manifest and updater are synced to `main`.
+This repository checks Anthropic's official Linux APT, Windows MSIX, macOS
+release, and Google Chrome extension update endpoints daily. Updated packages
+are downloaded, verified, and published to a GitHub Release. The version
+manifest and updater are synced to `main`.
 
 ## Latest version
 
@@ -62,15 +62,30 @@ python3 scripts/claude_desktop.py download --platform macos
 
 After extracting the ZIP, move `Claude.app` to `/Applications`.
 
+## Claude for Chrome
+
+The current CRX is attached to the same
+[latest Linux/Windows version Release](https://github.com/aikeyword/claude-desktop-here/releases).
+The updater retrieves it from Google's official Chrome Web Store update
+service and verifies its SHA-256, extension ID, and version. For normal
+browser-managed installation and updates, use the
+[Chrome Web Store listing](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn).
+
+Download the CRX locally with:
+
+```bash
+python3 scripts/claude_desktop.py download --platform chrome
+```
+
 ## Automatic updates
 
 The GitHub Actions workflow runs daily at 04:17 UTC and can also be started
-manually. It checks Linux, Windows, and macOS versions independently. If a
-platform has a newer version or its release assets are missing, it downloads
-and verifies that platform's packages and publishes them. Platforms with
-current Linux and Windows packages are grouped under the newer of those two
-version tags; the macOS universal archive is attached to that same Release
-even when its app version differs. Filenames and `latest.json` retain each
-platform's actual version. The version manifest is synced to `main`. Binary
-installers are Release assets, not Git files, and superseded local downloads
-are removed so the `downloads/` folder does not accumulate old installers.
+manually. It checks Linux, Windows, macOS, and Chrome extension versions
+independently. If an asset is missing or its upstream version is newer, it
+downloads and verifies the affected package. The current packages are grouped
+under the newer of the Linux and Windows version tags; the macOS archive and
+Chrome CRX are attached to that same Release even when their versions differ.
+Filenames and `latest.json` retain each package's actual version. The version
+manifest is synced to `main`. Binary installers are Release assets, not Git
+files, and superseded local downloads are removed so the `downloads/` folder
+does not accumulate old packages.
