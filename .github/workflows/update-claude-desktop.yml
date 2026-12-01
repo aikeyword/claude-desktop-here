@@ -1,6 +1,13 @@
 name: Update Claude Desktop packages
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/update-claude-desktop.yml
+      - latest.json
+      - scripts/claude_desktop.py
   schedule:
     - cron: "17 4 * * *"
   workflow_dispatch:
