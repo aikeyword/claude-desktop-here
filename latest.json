@@ -30,5 +30,15 @@
         "size": 303570982
       }
     }
+  },
+  "macos": {
+    "version": "7.37095.0",
+    "packages": {
+      "universal": {
+        "filename": "Claude-Desktop-7.37095.0-macos-universal.zip",
+        "url": "https://downloads.claude.ai/releases/darwin/universal/7.37095.0/Claude-bc368c812ec26d3a5740519cc4d5cb69bbe43025.zip",
+        "size": 407313465
+      }
+    }
   }
 }

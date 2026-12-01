@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import plistlib
 import re
 import subprocess
 import sys
@@ -14,9 +15,11 @@ from xml.etree import ElementTree
 
 APT_ROOT = "https://downloads.claude.ai/claude-desktop/apt/stable"
 WINDOWS_ROOT = "https://claude.ai/api/desktop/win32"
+MACOS_ROOT = "https://downloads.claude.ai/releases/darwin/universal"
 LINUX_ARCHITECTURES = ("amd64", "arm64")
 WINDOWS_ARCHITECTURES = ("x64", "arm64")
-PLATFORMS = ("linux", "windows")
+MACOS_ARCHITECTURES = ("universal",)
+PLATFORMS = ("linux", "windows", "macos")
 MANIFEST = Path("latest.json")
 DOWNLOAD_DIR = Path("downloads")
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
@@ -123,6 +126,57 @@ def official_windows_package(architecture):
     }
 
 
+def official_macos_package():
+    releases_url = f"{MACOS_ROOT}/RELEASES.json"
+    with urllib.request.urlopen(releases_url, timeout=60) as response:
+        releases = json.load(response)
+
+    version = releases.get("currentRelease")
+    release = next(
+        (
+            item
+            for item in releases.get("releases", [])
+            if item.get("version") == version
+        ),
+        None,
+    )
+    update = release.get("updateTo") if release else None
+    package_url = update.get("url") if update else None
+    if not version or not update or update.get("version") != version:
+        raise RuntimeError("Official macOS release manifest has no current package")
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}", version):
+        raise RuntimeError(f"Unexpected macOS version: {version!r}")
+
+    parsed_url = urlparse(package_url or "")
+    match = re.fullmatch(
+        rf"/releases/darwin/universal/{re.escape(version)}/Claude-([A-Za-z0-9]+)\.zip",
+        parsed_url.path,
+    )
+    if parsed_url.scheme != "https" or parsed_url.hostname != "downloads.claude.ai":
+        raise RuntimeError(f"Unexpected macOS package host: {package_url}")
+    if not match:
+        raise RuntimeError(f"Unexpected macOS package path: {package_url}")
+
+    request = urllib.request.Request(
+        package_url,
+        headers={"User-Agent": USER_AGENT, "Range": "bytes=0-0"},
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        content_range = response.headers.get("Content-Range", "")
+        range_match = re.fullmatch(r"bytes \d+-\d+/(\d+)", content_range)
+        size_header = response.headers.get("Content-Length")
+        size = int(range_match.group(1)) if range_match else int(size_header or 0)
+    if size <= 0:
+        raise RuntimeError(f"Cannot determine macOS package size from {package_url}")
+
+    return {
+        "filename": f"Claude-Desktop-{version}-macos-universal.zip",
+        "url": package_url,
+        "size": size,
+        "version": version,
+    }
+
+
 def current_platform_manifest(manifest, platform):
     if platform in manifest:
         return manifest[platform]
@@ -136,6 +190,11 @@ def check_for_update():
     for platform, architectures, package_lookup in (
         ("linux", LINUX_ARCHITECTURES, official_linux_package),
         ("windows", WINDOWS_ARCHITECTURES, official_windows_package),
+        (
+            "macos",
+            MACOS_ARCHITECTURES,
+            lambda _architecture: official_macos_package(),
+        ),
     ):
         packages = {arch: package_lookup(arch) for arch in architectures}
         versions = {package["version"] for package in packages.values()}
@@ -203,12 +262,35 @@ def validate_msix(path, version, architecture):
             raise RuntimeError(f"Unexpected MSIX identity in {path.name}: {identity.attrib}")
 
 
+def validate_macos_zip(path, version):
+    if not zipfile.is_zipfile(path):
+        raise RuntimeError(f"Downloaded package is not a valid macOS ZIP: {path.name}")
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        info_path = next(
+            (name for name in names if name.endswith("Claude.app/Contents/Info.plist")),
+            None,
+        )
+        if not info_path or not any(
+            name.endswith("Claude.app/Contents/_CodeSignature/CodeResources")
+            for name in names
+        ):
+            raise RuntimeError(f"Claude app bundle or signature is missing: {path.name}")
+        info = plistlib.loads(archive.read(info_path))
+        if (
+            info.get("CFBundleIdentifier") != "com.anthropic.claudefordesktop"
+            or not str(info.get("CFBundleShortVersionString", "")).startswith(version)
+        ):
+            raise RuntimeError(f"Unexpected macOS app metadata in {path.name}: {info}")
+
+
 def remove_superseded_packages(platform, architecture, current_filename):
-    pattern = (
-        f"claude-desktop_*_{architecture}.deb"
-        if platform == "linux"
-        else f"Claude-Desktop-*-win-{architecture}.msix"
-    )
+    patterns = {
+        "linux": f"claude-desktop_*_{architecture}.deb",
+        "windows": f"Claude-Desktop-*-win-{architecture}.msix",
+        "macos": "Claude-Desktop-*-macos-universal.zip",
+    }
+    pattern = patterns[platform]
     for path in DOWNLOAD_DIR.glob(pattern):
         if path.name != current_filename:
             path.unlink()
@@ -233,9 +315,14 @@ def download_packages(platform, architectures):
             if architecture not in LINUX_ARCHITECTURES or filename != expected_name:
                 raise RuntimeError(f"Unexpected Linux package filename: {filename!r}")
         else:
-            expected_name = f"Claude-Desktop-{version}-win-{architecture}.msix"
-            if architecture not in WINDOWS_ARCHITECTURES or filename != expected_name:
-                raise RuntimeError(f"Unexpected Windows package filename: {filename!r}")
+            if platform == "windows":
+                expected_name = f"Claude-Desktop-{version}-win-{architecture}.msix"
+                if architecture not in WINDOWS_ARCHITECTURES or filename != expected_name:
+                    raise RuntimeError(f"Unexpected Windows package filename: {filename!r}")
+            else:
+                expected_name = f"Claude-Desktop-{version}-macos-universal.zip"
+                if architecture not in MACOS_ARCHITECTURES or filename != expected_name:
+                    raise RuntimeError(f"Unexpected macOS package filename: {filename!r}")
 
         destination = DOWNLOAD_DIR / filename
         temporary = destination.with_suffix(destination.suffix + ".part")
@@ -256,6 +343,8 @@ def download_packages(platform, architectures):
                 raise RuntimeError(f"SHA-256 mismatch for {filename}")
             if platform == "windows":
                 validate_msix(temporary, version, architecture)
+            if platform == "macos":
+                validate_macos_zip(temporary, version)
             temporary.replace(destination)
         finally:
             temporary.unlink(missing_ok=True)
@@ -307,7 +396,11 @@ def main():
         if args.platform not in PLATFORMS:
             parser.error("download requires --platform linux|windows")
         supported_architectures = (
-            LINUX_ARCHITECTURES if args.platform == "linux" else WINDOWS_ARCHITECTURES
+            LINUX_ARCHITECTURES
+            if args.platform == "linux"
+            else WINDOWS_ARCHITECTURES
+            if args.platform == "windows"
+            else MACOS_ARCHITECTURES
         )
         if args.all:
             selected_architectures = supported_architectures
@@ -317,6 +410,8 @@ def main():
             selected_architectures = (args.arch,)
         elif args.platform == "linux":
             selected_architectures = (local_linux_architecture(),)
+        elif args.platform == "macos":
+            selected_architectures = MACOS_ARCHITECTURES
         else:
             selected_architectures = ("x64",)
         download_packages(args.platform, selected_architectures)
@@ -332,6 +427,7 @@ if __name__ == "__main__":
         RuntimeError,
         zipfile.BadZipFile,
         ElementTree.ParseError,
+        plistlib.InvalidFileException,
     ) as error:
         print(f"Error: {error}", file=sys.stderr)
         sys.exit(1)

@@ -1,15 +1,15 @@
-# Claude Desktop for Linux and Windows
+# Claude Desktop for Linux, Windows, and macOS
 
-This repository checks Anthropic's official Linux APT repository and Windows
-MSIX download endpoints daily. When a platform publishes a newer version, its
+This repository checks Anthropic's official Linux APT, Windows MSIX, and macOS
+release endpoints daily. When a platform publishes a newer version, its
 packages are downloaded, verified, and published to a GitHub Release. The
 version manifest and updater are synced to `main`.
 
 ## Latest version
 
 The current platform versions and official package URLs are in
-[latest.json](./latest.json). Download the package for your platform and
-architecture from the [latest GitHub Release](https://github.com/aikeyword/claude-desktop-here/releases/latest).
+[latest.json](./latest.json). Download the matching platform/version asset from
+the [GitHub Releases page](https://github.com/aikeyword/claude-desktop-here/releases).
 
 ## Download and verify
 
@@ -33,7 +33,7 @@ For arm64, replace `amd64` with `arm64`.
 ## Windows
 
 Download the latest x64 or arm64 MSIX from the
-[Claude Desktop Release](https://github.com/aikeyword/claude-desktop-here/releases/latest).
+[matching Claude Desktop version release](https://github.com/aikeyword/claude-desktop-here/releases).
 The Windows packages can also be downloaded from the version manifest with:
 
 ```bash
@@ -48,14 +48,29 @@ Add-AppxPackage -Path .\Claude-Desktop-6.28899.6-win-x64.msix
 
 Use the `arm64` package on Windows arm64.
 
+## macOS
+
+The official macOS universal app archive is available from the
+[matching Claude Desktop version release](https://github.com/aikeyword/claude-desktop-here/releases).
+This is Anthropic's `.zip` app bundle (compatible with Intel and Apple Silicon),
+discovered through its official `RELEASES.json` feed. It is not a DMG or PKG.
+Download it through the version manifest with:
+
+```bash
+python3 scripts/claude_desktop.py download --platform macos
+```
+
+After extracting the ZIP, move `Claude.app` to `/Applications`.
+
 ## Automatic updates
 
 The GitHub Actions workflow runs daily at 04:17 UTC and can also be started
-manually. It checks Linux and Windows versions independently. If either
+manually. It checks Linux, Windows, and macOS versions independently. If a
 platform has a newer version or its release assets are missing, it downloads
-and verifies the relevant architecture packages and publishes them. Platforms
-with matching version numbers share one Release; differing platform versions
-are published under their respective version tags. The version manifest is
-synced to `main`. Binary installers are Release assets, not Git files, and
-superseded local downloads are removed so the `downloads/` folder does not
-accumulate old installers.
+and verifies that platform's packages and publishes them. Platforms with
+current Linux and Windows packages are grouped under the newer of those two
+version tags; the macOS universal archive is attached to that same Release
+even when its app version differs. Filenames and `latest.json` retain each
+platform's actual version. The version manifest is synced to `main`. Binary
+installers are Release assets, not Git files, and superseded local downloads
+are removed so the `downloads/` folder does not accumulate old installers.
