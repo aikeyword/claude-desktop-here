@@ -1,0 +1,93 @@
+name: Update Claude Desktop packages
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: claude-desktop-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Check official APT repository
+        run: python3 scripts/claude_desktop.py check
+
+      - name: Read version
+        id: version
+        run: echo "value=$(python3 scripts/claude_desktop.py version)" >> "$GITHUB_OUTPUT"
+
+      - name: Detect version update
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          if git diff --quiet -- latest.json; then
+            updated=false
+          else
+            updated=true
+          fi
+          echo "updated=${updated}" >> "$GITHUB_OUTPUT"
+          tag="claude-desktop-v${VERSION}"
+          if release_assets="$(gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null)"; then
+            if [[ "$updated" == "true" ]] \
+              || ! grep -Fxq "claude-desktop_${VERSION}_amd64.deb" <<< "$release_assets" \
+              || ! grep -Fxq "claude-desktop_${VERSION}_arm64.deb" <<< "$release_assets"; then
+              publish=true
+            else
+              publish=false
+            fi
+          else
+            publish=true
+          fi
+          if [[ "$publish" == "true" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and verify packages
+        if: steps.changes.outputs.publish == 'true'
+        run: python3 scripts/claude_desktop.py download --all
+
+      - name: Publish packages to GitHub Release
+        if: steps.changes.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          tag="claude-desktop-v${VERSION}"
+          files=(downloads/claude-desktop_"${VERSION}"_amd64.deb downloads/claude-desktop_"${VERSION}"_arm64.deb)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber
+          else
+            gh release create "$tag" "${files[@]}" --target main \
+              --title "Claude Desktop ${VERSION}" \
+              --notes "Linux packages downloaded from Anthropic's official APT repository and verified against its SHA-256 checksums."
+          fi
+
+      - name: Sync version manifest to main
+        if: steps.changes.outputs.updated == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          git commit -m "Update Claude Desktop to ${VERSION}"
+          git push origin HEAD:main
