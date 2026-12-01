@@ -6,13 +6,34 @@ import re
 import subprocess
 import sys
 import urllib.request
+import zipfile
 from pathlib import Path
+from urllib.parse import urlparse
+from xml.etree import ElementTree
 
 
 APT_ROOT = "https://downloads.claude.ai/claude-desktop/apt/stable"
-ARCHITECTURES = ("amd64", "arm64")
+WINDOWS_ROOT = "https://claude.ai/api/desktop/win32"
+LINUX_ARCHITECTURES = ("amd64", "arm64")
+WINDOWS_ARCHITECTURES = ("x64", "arm64")
+PLATFORMS = ("linux", "windows")
 MANIFEST = Path("latest.json")
 DOWNLOAD_DIR = Path("downloads")
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
+
+
+def compare_versions(candidate, current):
+    result = subprocess.run(
+        ["dpkg", "--compare-versions", candidate, "gt", current],
+        check=False,
+    )
+    if result.returncode == 0:
+        return 1
+    result = subprocess.run(
+        ["dpkg", "--compare-versions", candidate, "eq", current],
+        check=False,
+    )
+    return 0 if result.returncode == 0 else -1
 
 
 def parse_packages(text, architecture):
@@ -37,19 +58,13 @@ def parse_packages(text, architecture):
 
     latest = packages[0]
     for package in packages[1:]:
-        result = subprocess.run(
-            ["dpkg", "--compare-versions", package["Version"], "gt", latest["Version"]],
-            check=False,
-        )
-        if result.returncode == 0:
+        if compare_versions(package["Version"], latest["Version"]) > 0:
             latest = package
     return latest
 
 
-def official_package(architecture):
-    index_url = (
-        f"{APT_ROOT}/dists/stable/main/binary-{architecture}/Packages"
-    )
+def official_linux_package(architecture):
+    index_url = f"{APT_ROOT}/dists/stable/main/binary-{architecture}/Packages"
     with urllib.request.urlopen(index_url, timeout=60) as response:
         text = response.read().decode("utf-8")
     package = parse_packages(text, architecture)
@@ -59,7 +74,9 @@ def official_package(architecture):
         raise RuntimeError(f"Unexpected package version: {version!r}")
 
     filename = package["Filename"]
-    expected_filename = f"pool/main/c/claude-desktop/claude-desktop_{version}_{architecture}.deb"
+    expected_filename = (
+        f"pool/main/c/claude-desktop/claude-desktop_{version}_{architecture}.deb"
+    )
     if filename != expected_filename:
         raise RuntimeError(f"Unexpected package path in official index: {filename!r}")
 
@@ -72,57 +89,160 @@ def official_package(architecture):
     }
 
 
-def check_for_update():
-    packages = {arch: official_package(arch) for arch in ARCHITECTURES}
-    versions = {package["version"] for package in packages.values()}
-    if len(versions) != 1:
-        raise RuntimeError(f"Official architecture versions do not match: {versions}")
-    version = versions.pop()
-
-    current = None
-    if MANIFEST.exists():
-        current = json.loads(MANIFEST.read_text(encoding="utf-8")).get("version")
-    if current:
-        result = subprocess.run(
-            ["dpkg", "--compare-versions", version, "gt", current],
-            check=False,
-        )
-        if result.returncode != 0:
-            print(f"Claude Desktop {version} is not newer than {current}")
-            return
-
-    manifest = {
-        "version": version,
-        "packages": {
-            arch: {key: value for key, value in package.items() if key != "version"}
-            for arch, package in packages.items()
-        },
-    }
-    MANIFEST.write_text(
-        json.dumps(manifest, indent=2) + "\n",
-        encoding="utf-8",
+def official_windows_package(architecture):
+    redirect_url = f"{WINDOWS_ROOT}/{architecture}/msix/latest/redirect"
+    request = urllib.request.Request(
+        redirect_url,
+        headers={"User-Agent": USER_AGENT, "Range": "bytes=0-0"},
     )
-    print(f"Found Claude Desktop {version}")
+    with urllib.request.urlopen(request, timeout=60) as response:
+        resolved_url = response.geturl()
+        parsed_url = urlparse(resolved_url)
+        match = re.fullmatch(
+            rf"/releases/win32/{architecture}/([0-9]+(?:\.[0-9]+){{1,3}})/Claude-[A-Za-z0-9]+\.msix",
+            parsed_url.path,
+        )
+        if parsed_url.scheme != "https" or parsed_url.hostname != "downloads.claude.ai":
+            raise RuntimeError(f"Unexpected Windows package host: {resolved_url}")
+        if not match:
+            raise RuntimeError(f"Cannot determine Windows package version from {resolved_url}")
+
+        content_range = response.headers.get("Content-Range", "")
+        range_match = re.fullmatch(r"bytes \d+-\d+/(\d+)", content_range)
+        size_header = response.headers.get("Content-Length")
+        size = int(range_match.group(1)) if range_match else int(size_header or 0)
+        if size <= 0:
+            raise RuntimeError(f"Cannot determine Windows package size from {resolved_url}")
+
+    version = match.group(1)
+    return {
+        "filename": f"Claude-Desktop-{version}-win-{architecture}.msix",
+        "url": resolved_url,
+        "size": size,
+        "version": version,
+    }
 
 
-def download_packages(architectures):
+def current_platform_manifest(manifest, platform):
+    if platform in manifest:
+        return manifest[platform]
+    if platform == "linux" and "version" in manifest and "packages" in manifest:
+        return {"version": manifest["version"], "packages": manifest["packages"]}
+    return None
+
+
+def check_for_update():
+    latest = {}
+    for platform, architectures, package_lookup in (
+        ("linux", LINUX_ARCHITECTURES, official_linux_package),
+        ("windows", WINDOWS_ARCHITECTURES, official_windows_package),
+    ):
+        packages = {arch: package_lookup(arch) for arch in architectures}
+        versions = {package["version"] for package in packages.values()}
+        if len(versions) != 1:
+            raise RuntimeError(
+                f"Official {platform} architecture versions do not match: {versions}"
+            )
+        version = versions.pop()
+        latest[platform] = {
+            "version": version,
+            "packages": {
+                arch: {key: value for key, value in package.items() if key != "version"}
+                for arch, package in packages.items()
+            },
+        }
+
+    previous = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
+    manifest = {}
+    for platform in PLATFORMS:
+        current = current_platform_manifest(previous, platform)
+        candidate = latest[platform]
+        if current and compare_versions(candidate["version"], current["version"]) < 0:
+            manifest[platform] = current
+            print(
+                f"{platform}: official version {candidate['version']} is older than "
+                f"manifest version {current['version']}; keeping current manifest"
+            )
+        else:
+            manifest[platform] = candidate
+            print(f"{platform}: official latest version is {candidate['version']}")
+
+    serialized = json.dumps(manifest, indent=2) + "\n"
+    if not MANIFEST.exists() or MANIFEST.read_text(encoding="utf-8") != serialized:
+        MANIFEST.write_text(serialized, encoding="utf-8")
+
+
+def validate_msix(path, version, architecture):
+    if not zipfile.is_zipfile(path):
+        raise RuntimeError(f"Downloaded package is not a valid MSIX: {path.name}")
+    with zipfile.ZipFile(path) as archive:
+        manifest_name = next(
+            (
+                name
+                for name in archive.namelist()
+                if name.lower().endswith("appxmanifest.xml")
+            ),
+            None,
+        )
+        if not manifest_name or "AppxSignature.p7x" not in archive.namelist():
+            raise RuntimeError(f"MSIX manifest or package signature is missing: {path.name}")
+        root = ElementTree.fromstring(archive.read(manifest_name))
+        identity = next(
+            (element for element in root.iter() if element.tag.endswith("Identity")),
+            None,
+        )
+        if identity is None:
+            raise RuntimeError(f"MSIX identity is missing: {path.name}")
+        package_version = identity.attrib.get("Version", "")
+        if (
+            identity.attrib.get("Name") != "Claude"
+            or identity.attrib.get("ProcessorArchitecture") != architecture
+            or "Anthropic, PBC" not in identity.attrib.get("Publisher", "")
+            or not package_version.startswith(f"{version}.")
+        ):
+            raise RuntimeError(f"Unexpected MSIX identity in {path.name}: {identity.attrib}")
+
+
+def remove_superseded_packages(platform, architecture, current_filename):
+    pattern = (
+        f"claude-desktop_*_{architecture}.deb"
+        if platform == "linux"
+        else f"Claude-Desktop-*-win-{architecture}.msix"
+    )
+    for path in DOWNLOAD_DIR.glob(pattern):
+        if path.name != current_filename:
+            path.unlink()
+            print(f"Removed superseded package {path}")
+
+
+def download_packages(platform, architectures):
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    version = manifest["version"]
+    platform_manifest = current_platform_manifest(manifest, platform)
+    if not platform_manifest:
+        raise RuntimeError(f"No {platform} package information in {MANIFEST}")
+    version = platform_manifest["version"]
     DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
     for architecture in architectures:
-        package = manifest["packages"][architecture]
+        package = platform_manifest["packages"][architecture]
         filename = package["filename"]
-        expected_name = f"claude-desktop_{version}_{architecture}.deb"
-        if filename != expected_name:
-            raise RuntimeError(f"Unexpected manifest filename: {filename!r}")
+        if Path(filename).name != filename:
+            raise RuntimeError(f"Unexpected package filename: {filename!r}")
+        if platform == "linux":
+            expected_name = f"claude-desktop_{version}_{architecture}.deb"
+            if architecture not in LINUX_ARCHITECTURES or filename != expected_name:
+                raise RuntimeError(f"Unexpected Linux package filename: {filename!r}")
+        else:
+            expected_name = f"Claude-Desktop-{version}-win-{architecture}.msix"
+            if architecture not in WINDOWS_ARCHITECTURES or filename != expected_name:
+                raise RuntimeError(f"Unexpected Windows package filename: {filename!r}")
 
         destination = DOWNLOAD_DIR / filename
         temporary = destination.with_suffix(destination.suffix + ".part")
         digest = hashlib.sha256()
         size = 0
         try:
-            with urllib.request.urlopen(package["url"], timeout=60) as response:
+            with urllib.request.urlopen(package["url"], timeout=90) as response:
                 with temporary.open("wb") as output:
                     while chunk := response.read(1024 * 1024):
                         output.write(chunk)
@@ -132,15 +252,21 @@ def download_packages(architectures):
                 raise RuntimeError(
                     f"Size mismatch for {filename}: expected {package['size']}, got {size}"
                 )
-            if digest.hexdigest() != package["sha256"]:
+            if platform == "linux" and digest.hexdigest() != package["sha256"]:
                 raise RuntimeError(f"SHA-256 mismatch for {filename}")
+            if platform == "windows":
+                validate_msix(temporary, version, architecture)
             temporary.replace(destination)
         finally:
             temporary.unlink(missing_ok=True)
-        print(f"Downloaded and verified {destination}")
+        remove_superseded_packages(platform, architecture, filename)
+        print(
+            f"Downloaded and verified {destination} "
+            f"(SHA-256 {digest.hexdigest()})"
+        )
 
 
-def local_architecture():
+def local_linux_architecture():
     result = subprocess.run(
         ["dpkg", "--print-architecture"],
         check=True,
@@ -148,34 +274,64 @@ def local_architecture():
         text=True,
     )
     architecture = result.stdout.strip()
-    if architecture not in ARCHITECTURES:
-        raise RuntimeError(f"Unsupported architecture: {architecture}")
+    if architecture not in LINUX_ARCHITECTURES:
+        raise RuntimeError(f"Unsupported Linux architecture: {architecture}")
     return architecture
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=("check", "download", "version"))
+    parser.add_argument("--platform", choices=PLATFORMS)
     architecture = parser.add_mutually_exclusive_group()
-    architecture.add_argument("--arch", choices=ARCHITECTURES)
+    architecture.add_argument(
+        "--arch",
+        choices=(*LINUX_ARCHITECTURES, *WINDOWS_ARCHITECTURES),
+    )
     architecture.add_argument("--all", action="store_true")
     args = parser.parse_args()
 
     if args.command == "check":
+        if args.platform or args.arch or args.all:
+            parser.error("check does not accept platform or architecture options")
         check_for_update()
-    elif args.command == "download":
-        if args.all:
-            selected_architectures = ARCHITECTURES
-        else:
-            selected_architectures = (args.arch or local_architecture(),)
-        download_packages(selected_architectures)
+    elif args.command == "version":
+        if args.platform not in PLATFORMS or args.arch or args.all:
+            parser.error("version requires --platform linux|windows")
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        platform_manifest = current_platform_manifest(manifest, args.platform)
+        if not platform_manifest:
+            raise RuntimeError(f"No {args.platform} version found in {MANIFEST}")
+        print(platform_manifest["version"])
     else:
-        print(json.loads(MANIFEST.read_text(encoding="utf-8"))["version"])
+        if args.platform not in PLATFORMS:
+            parser.error("download requires --platform linux|windows")
+        supported_architectures = (
+            LINUX_ARCHITECTURES if args.platform == "linux" else WINDOWS_ARCHITECTURES
+        )
+        if args.all:
+            selected_architectures = supported_architectures
+        elif args.arch:
+            if args.arch not in supported_architectures:
+                parser.error(f"{args.arch} is not valid for {args.platform}")
+            selected_architectures = (args.arch,)
+        elif args.platform == "linux":
+            selected_architectures = (local_linux_architecture(),)
+        else:
+            selected_architectures = ("x64",)
+        download_packages(args.platform, selected_architectures)
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, KeyError, ValueError, RuntimeError) as error:
+    except (
+        OSError,
+        KeyError,
+        ValueError,
+        RuntimeError,
+        zipfile.BadZipFile,
+        ElementTree.ParseError,
+    ) as error:
         print(f"Error: {error}", file=sys.stderr)
         sys.exit(1)

@@ -31,52 +31,78 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Check official APT repository
+      - name: Check official Linux and Windows versions
         run: python3 scripts/claude_desktop.py check
 
-      - name: Read version
-        id: version
-        run: echo "value=$(python3 scripts/claude_desktop.py version)" >> "$GITHUB_OUTPUT"
+      - name: Read platform versions
+        id: versions
+        run: |
+          echo "linux=$(python3 scripts/claude_desktop.py version --platform linux)" >> "$GITHUB_OUTPUT"
+          echo "windows=$(python3 scripts/claude_desktop.py version --platform windows)" >> "$GITHUB_OUTPUT"
 
-      - name: Detect version update
-        id: changes
+      - name: Detect missing release assets
+        id: assets
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.value }}
+          LINUX_VERSION: ${{ steps.versions.outputs.linux }}
+          WINDOWS_VERSION: ${{ steps.versions.outputs.windows }}
+        run: |
+          needs_assets() {
+            local tag="$1"
+            shift
+            local assets
+            if ! assets="$(gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null)"; then
+              return 0
+            fi
+            for expected in "$@"; do
+              if ! grep -Fxq "$expected" <<< "$assets"; then
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          if needs_assets "claude-desktop-v${LINUX_VERSION}" \
+            "claude-desktop_${LINUX_VERSION}_amd64.deb" \
+            "claude-desktop_${LINUX_VERSION}_arm64.deb"; then
+            echo "linux=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "linux=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if needs_assets "claude-desktop-v${WINDOWS_VERSION}" \
+            "Claude-Desktop-${WINDOWS_VERSION}-win-x64.msix" \
+            "Claude-Desktop-${WINDOWS_VERSION}-win-arm64.msix"; then
+            echo "windows=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "windows=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and verify Linux packages
+        if: steps.assets.outputs.linux == 'true'
+        run: python3 scripts/claude_desktop.py download --platform linux --all
+
+      - name: Download and verify Windows packages
+        if: steps.assets.outputs.windows == 'true'
+        run: python3 scripts/claude_desktop.py download --platform windows --all
+
+      - name: Sync version manifest to main
         run: |
           if git diff --quiet -- latest.json; then
-            updated=false
-          else
-            updated=true
+            echo "Version manifest is already current"
+            exit 0
           fi
-          echo "updated=${updated}" >> "$GITHUB_OUTPUT"
-          tag="claude-desktop-v${VERSION}"
-          if release_assets="$(gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null)"; then
-            if [[ "$updated" == "true" ]] \
-              || ! grep -Fxq "claude-desktop_${VERSION}_amd64.deb" <<< "$release_assets" \
-              || ! grep -Fxq "claude-desktop_${VERSION}_arm64.deb" <<< "$release_assets"; then
-              publish=true
-            else
-              publish=false
-            fi
-          else
-            publish=true
-          fi
-          if [[ "$publish" == "true" ]]; then
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          git commit -m "Update Claude Desktop version manifest"
+          git push origin HEAD:main
 
-      - name: Download and verify packages
-        if: steps.changes.outputs.publish == 'true'
-        run: python3 scripts/claude_desktop.py download --all
-
-      - name: Publish packages to GitHub Release
-        if: steps.changes.outputs.publish == 'true'
+      - name: Publish Linux packages
+        if: steps.assets.outputs.linux == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.value }}
+          VERSION: ${{ steps.versions.outputs.linux }}
         run: |
           tag="claude-desktop-v${VERSION}"
           files=(downloads/claude-desktop_"${VERSION}"_amd64.deb downloads/claude-desktop_"${VERSION}"_arm64.deb)
@@ -85,16 +111,21 @@ jobs:
           else
             gh release create "$tag" "${files[@]}" --target main \
               --title "Claude Desktop ${VERSION}" \
-              --notes "Linux packages downloaded from Anthropic's official APT repository and verified against its SHA-256 checksums."
+              --notes "Verified Claude Desktop packages from Anthropic's official release endpoints."
           fi
 
-      - name: Sync version manifest to main
-        if: steps.changes.outputs.updated == 'true'
+      - name: Publish Windows packages
+        if: steps.assets.outputs.windows == 'true'
         env:
-          VERSION: ${{ steps.version.outputs.value }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.versions.outputs.windows }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add latest.json
-          git commit -m "Update Claude Desktop to ${VERSION}"
-          git push origin HEAD:main
+          tag="claude-desktop-v${VERSION}"
+          files=(downloads/Claude-Desktop-"${VERSION}"-win-x64.msix downloads/Claude-Desktop-"${VERSION}"-win-arm64.msix)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber
+          else
+            gh release create "$tag" "${files[@]}" --target main \
+              --title "Claude Desktop ${VERSION}" \
+              --notes "Verified Claude Desktop packages from Anthropic's official release endpoints."
+          fi

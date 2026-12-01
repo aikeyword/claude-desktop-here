@@ -1,17 +1,34 @@
 {
-  "version": "6.28899.6",
-  "packages": {
-    "amd64": {
-      "filename": "claude-desktop_6.28899.6_amd64.deb",
-      "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_amd64.deb",
-      "size": 191718584,
-      "sha256": "7e381601d86570149643d52e9b89c26575ab12fa788aa41ffdd4cca5b0638cf8"
-    },
-    "arm64": {
-      "filename": "claude-desktop_6.28899.6_arm64.deb",
-      "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_arm64.deb",
-      "size": 184303444,
-      "sha256": "239c20d218456cacc656d48382fd59116325ac679aa4e476377af1456ac85715"
+  "linux": {
+    "version": "6.28899.6",
+    "packages": {
+      "amd64": {
+        "filename": "claude-desktop_6.28899.6_amd64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_amd64.deb",
+        "size": 191718584,
+        "sha256": "7e381601d86570149643d52e9b89c26575ab12fa788aa41ffdd4cca5b0638cf8"
+      },
+      "arm64": {
+        "filename": "claude-desktop_6.28899.6_arm64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_arm64.deb",
+        "size": 184303444,
+        "sha256": "239c20d218456cacc656d48382fd59116325ac679aa4e476377af1456ac85715"
+      }
+    }
+  },
+  "windows": {
+    "version": "6.28899.6",
+    "packages": {
+      "x64": {
+        "filename": "Claude-Desktop-6.28899.6-win-x64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/x64/6.28899.6/Claude-2f5fc59b2d1c672dd9dced86720c50f48cca0cf9.msix",
+        "size": 312231751
+      },
+      "arm64": {
+        "filename": "Claude-Desktop-6.28899.6-win-arm64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/arm64/6.28899.6/Claude-2f5fc59b2d1c672dd9dced86720c50f48cca0cf9.msix",
+        "size": 303570982
+      }
     }
   }
 }
