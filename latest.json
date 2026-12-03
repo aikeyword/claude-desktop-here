@@ -1,43 +1,43 @@
 {
   "linux": {
-    "version": "6.28899.6",
+    "version": "18.19841.1",
     "packages": {
       "amd64": {
-        "filename": "claude-desktop_6.28899.6_amd64.deb",
-        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_amd64.deb",
-        "size": 191718584,
-        "sha256": "7e381601d86570149643d52e9b89c26575ab12fa788aa41ffdd4cca5b0638cf8"
+        "filename": "claude-desktop_18.19841.1_amd64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.19841.1_amd64.deb",
+        "size": 195274808,
+        "sha256": "e286a4897154b8703ff3ff82cba09a40cf9ec8a8097064b06a15cea9f4e24959"
       },
       "arm64": {
-        "filename": "claude-desktop_6.28899.6_arm64.deb",
-        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_arm64.deb",
-        "size": 184303444,
-        "sha256": "239c20d218456cacc656d48382fd59116325ac679aa4e476377af1456ac85715"
+        "filename": "claude-desktop_18.19841.1_arm64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.19841.1_arm64.deb",
+        "size": 187676588,
+        "sha256": "de34b3e8dd742813d353bf847ff6eee150e479f7f08c12f8f69917c909c5521b"
       }
     }
   },
   "windows": {
-    "version": "6.28899.6",
+    "version": "18.19841.1",
     "packages": {
       "x64": {
-        "filename": "Claude-Desktop-6.28899.6-win-x64.msix",
-        "url": "https://downloads.claude.ai/releases/win32/x64/6.28899.6/Claude-2f5fc59b2d1c672dd9dced86720c50f48cca0cf9.msix",
-        "size": 312231751
+        "filename": "Claude-Desktop-18.19841.1-win-x64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/x64/18.19841.1/Claude-8de9990d09702d40816f7eba4cbf8cdb52d52f5b.msix",
+        "size": 318658467
       },
       "arm64": {
-        "filename": "Claude-Desktop-6.28899.6-win-arm64.msix",
-        "url": "https://downloads.claude.ai/releases/win32/arm64/6.28899.6/Claude-2f5fc59b2d1c672dd9dced86720c50f48cca0cf9.msix",
-        "size": 303570982
+        "filename": "Claude-Desktop-18.19841.1-win-arm64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/arm64/18.19841.1/Claude-8de9990d09702d40816f7eba4cbf8cdb52d52f5b.msix",
+        "size": 306550339
       }
     }
   },
   "macos": {
-    "version": "7.37095.0",
+    "version": "18.19841.1",
     "packages": {
       "universal": {
-        "filename": "Claude-Desktop-7.37095.0-macos-universal.zip",
-        "url": "https://downloads.claude.ai/releases/darwin/universal/7.37095.0/Claude-bc368c812ec26d3a5740519cc4d5cb69bbe43025.zip",
-        "size": 407313465
+        "filename": "Claude-Desktop-18.19841.1-macos-universal.zip",
+        "url": "https://downloads.claude.ai/releases/darwin/universal/18.19841.1/Claude-8de9990d09702d40816f7eba4cbf8cdb52d52f5b.zip",
+        "size": 413966225
       }
     }
   },
