@@ -32,23 +32,23 @@
     }
   },
   "macos": {
-    "version": "18.19841.1",
+    "version": "18.35363.0",
     "packages": {
       "universal": {
-        "filename": "Claude-Desktop-18.19841.1-macos-universal.zip",
-        "url": "https://downloads.claude.ai/releases/darwin/universal/18.19841.1/Claude-8de9990d09702d40816f7eba4cbf8cdb52d52f5b.zip",
-        "size": 413966225
+        "filename": "Claude-Desktop-18.35363.0-macos-universal.zip",
+        "url": "https://downloads.claude.ai/releases/darwin/universal/18.35363.0/Claude-a0139420853e30026650186c4e4b89bcad9e6f90.zip",
+        "size": 397769084
       }
     }
   },
   "chrome": {
-    "version": "1.0.109",
+    "version": "1.0.110",
     "packages": {
       "extension": {
-        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_109_0.crx",
-        "url": "https://clients2.googleusercontent.com/crx/blobs/ARGaeZLfs02BzU3akEIJvj1zye8eLCCnxIgalMl9RCMQFIvexAN5yllUykaJoeIlvtwmr3o4RNCtWdr4iRCng1SAHuZtgoyHzcXtZPPi9Eep4yv1Ue1OU_FGRiiN505GFb-IAMZSmuU0wMw4Ne1NKLt-nKaSgQdP26-FKA/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_109_0.crx",
-        "size": 7573841,
-        "sha256": "036df34f2afb9647f42903300a381d1004b00b5a0c4db1350d5e8e8b8297a190"
+        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_110_0.crx",
+        "url": "https://clients2.googleusercontent.com/crx/blobs/ARGaeZIu0V0KlS-Cn3yqTleTOVh4HpwFF_JWaeliNMHJGJ5uXsrTRPUjYi-kk4Lm9BqbL9Clt64xF6mY7MCrfgqeuZKDTbukWe3tVfmSVLxLL7wviHCe8gXY87Ikg4Y_EmVUAMZSmuVeYTUwS9-AymHv5aeHkbG3JnxIhg/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_110_0.crx",
+        "size": 7580609,
+        "sha256": "1e8d2143870c327639c722f30ce4e0f5c90076c84657079b99553b6456feab04"
       }
     }
   }
