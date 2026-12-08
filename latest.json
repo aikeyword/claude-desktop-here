@@ -32,12 +32,12 @@
     }
   },
   "macos": {
-    "version": "18.35363.2",
+    "version": "18.57950.0",
     "packages": {
       "universal": {
-        "filename": "Claude-Desktop-18.35363.2-macos-universal.zip",
-        "url": "https://downloads.claude.ai/releases/darwin/universal/18.35363.2/Claude-46c892d3651cef29a7cebafbbdd8b13e91f4be30.zip",
-        "size": 397915330
+        "filename": "Claude-Desktop-18.57950.0-macos-universal.zip",
+        "url": "https://downloads.claude.ai/releases/darwin/universal/18.57950.0/Claude-c454c0e7492ac348b5559823b4551e6815654124.zip",
+        "size": 434069912
       }
     }
   },
