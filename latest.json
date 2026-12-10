@@ -1,54 +1,54 @@
 {
   "linux": {
-    "version": "18.35363.2",
+    "version": "18.57950.2",
     "packages": {
       "amd64": {
-        "filename": "claude-desktop_18.35363.2_amd64.deb",
-        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.35363.2_amd64.deb",
-        "size": 195787872,
-        "sha256": "524f1235f3d5b49bcd7351569def75c5744155d81db4f1c2d05c42e94f40ea40"
+        "filename": "claude-desktop_18.57950.2_amd64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.57950.2_amd64.deb",
+        "size": 204696840,
+        "sha256": "de426079f44620487d159b368d3129ebd6bd88d9756ef9dceb4104896dbbb8f4"
       },
       "arm64": {
-        "filename": "claude-desktop_18.35363.2_arm64.deb",
-        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.35363.2_arm64.deb",
-        "size": 187960032,
-        "sha256": "78c94bee0a4a305dccc7eaef58f746c52f2d3db9631105e335d509a6973915c9"
+        "filename": "claude-desktop_18.57950.2_arm64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.57950.2_arm64.deb",
+        "size": 196620788,
+        "sha256": "31e3682f1c9a5ec2eb8f299c0ea2c36787c7522f10679a0d7f8e354abb4e215f"
       }
     }
   },
   "windows": {
-    "version": "18.35363.2",
+    "version": "18.57950.2",
     "packages": {
       "x64": {
-        "filename": "Claude-Desktop-18.35363.2-win-x64.msix",
-        "url": "https://downloads.claude.ai/releases/win32/x64/18.35363.2/Claude-46c892d3651cef29a7cebafbbdd8b13e91f4be30.msix",
-        "size": 322703504
+        "filename": "Claude-Desktop-18.57950.2-win-x64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/x64/18.57950.2/Claude-a2c398029e0bbd446dd069781ec3fae5d4c37b59.msix",
+        "size": 332217014
       },
       "arm64": {
-        "filename": "Claude-Desktop-18.35363.2-win-arm64.msix",
-        "url": "https://downloads.claude.ai/releases/win32/arm64/18.35363.2/Claude-46c892d3651cef29a7cebafbbdd8b13e91f4be30.msix",
-        "size": 309991417
+        "filename": "Claude-Desktop-18.57950.2-win-arm64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/arm64/18.57950.2/Claude-a2c398029e0bbd446dd069781ec3fae5d4c37b59.msix",
+        "size": 319187951
       }
     }
   },
   "macos": {
-    "version": "18.57950.1",
+    "version": "19.9903.0",
     "packages": {
       "universal": {
-        "filename": "Claude-Desktop-18.57950.1-macos-universal.zip",
-        "url": "https://downloads.claude.ai/releases/darwin/universal/18.57950.1/Claude-26d9be8bf6768a2be5278b66ded4d120ac7240a7.zip",
-        "size": 434395951
+        "filename": "Claude-Desktop-19.9903.0-macos-universal.zip",
+        "url": "https://downloads.claude.ai/releases/darwin/universal/19.9903.0/Claude-12b14dcbe79700be693fe7914cb6e58b278f80f9.zip",
+        "size": 437141559
       }
     }
   },
   "chrome": {
-    "version": "1.0.111",
+    "version": "1.0.112",
     "packages": {
       "extension": {
-        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_111_0.crx",
-        "url": "https://clients2.googleusercontent.com/crx/blobs/ARGaeZKGl0klt3p-2Mof0CUxOimknP1uAjIEUrdlb3UVX_3ZyTvl1ZU2LUBas750EkYmj0t-8m33kirByqiWfqzBKTOtQmunOBSPsxkiZLTg7a1mdp6QCz0b-cI0uGiD-NBlAMZSmuXJy1H6BIwowanBZfuxq3estrMUrw/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_111_0.crx",
-        "size": 8113411,
-        "sha256": "6d916f9fa76df0012dbe661161cbafbf0c97d5c00675d54e54279be2fb5269e9"
+        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_112_0.crx",
+        "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOLeXJCm_8HDjMBxH0dKYID_OKXL7agmDk0S1-kfqPrmnrCFESJ19lFZaTvup3SHtZQlxxxZwt1IZQjouDtJOiBvOVOCwlFKtpR2cWEg71mBE6BMzosWkrLU_y1-wEoAMZSmuUV9339n6MTROUeuZVF7S0A1Uc9rw/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_112_0.crx",
+        "size": 8151349,
+        "sha256": "65116c390a207c852181d8014627aa13b856bb6b49dbba8330877d43586d0720"
       }
     }
   }
