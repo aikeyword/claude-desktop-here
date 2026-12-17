@@ -42,13 +42,13 @@
     }
   },
   "chrome": {
-    "version": "1.0.112",
+    "version": "1.0.118",
     "packages": {
       "extension": {
-        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_112_0.crx",
-        "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOLeXJCm_8HDjMBxH0dKYID_OKXL7agmDk0S1-kfqPrmnrCFESJ19lFZaTvup3SHtZQlxxxZwt1IZQjouDtJOiBvOVOCwlFKtpR2cWEg71mBE6BMzosWkrLU_y1-wEoAMZSmuUV9339n6MTROUeuZVF7S0A1Uc9rw/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_112_0.crx",
-        "size": 8151349,
-        "sha256": "65116c390a207c852181d8014627aa13b856bb6b49dbba8330877d43586d0720"
+        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_118_0.crx",
+        "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOsDpBc7mYMVgDW9ml4wIRpBqW1u0g7ZAiVjhE7TxPYNH1s9zAcpbH6uElvv-_dl18qK0n0dsTleLLfWDOkZd0QndtDzZiyLnunNzVtVJFoM0lCMEltezbb_FPkrw0OAMZSmuVYf4Ce4FsrZb2GKBhq4ONeZJlf6w/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_118_0.crx",
+        "size": 7458771,
+        "sha256": "13d984bb171853c01eea133ad6d52f48a9b63752ce021403ff99df76c50ff3fc"
       }
     }
   }
