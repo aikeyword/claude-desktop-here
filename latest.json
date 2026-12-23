@@ -1,54 +1,54 @@
 {
   "linux": {
-    "version": "19.39161.7",
+    "version": "19.56994.1",
     "packages": {
       "amd64": {
-        "filename": "claude-desktop_19.39161.7_amd64.deb",
-        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.7_amd64.deb",
-        "size": 204822744,
-        "sha256": "e16e367db914e2976f631c686d8faeb0572fc1f78382d10f33526883730c6dba"
+        "filename": "claude-desktop_19.56994.1_amd64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.56994.1_amd64.deb",
+        "size": 186892376,
+        "sha256": "6e21df9869669ed53585bf2c6d16e8b8d8f07a5eb26d259f2bd3b2490fe887b0"
       },
       "arm64": {
-        "filename": "claude-desktop_19.39161.7_arm64.deb",
-        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.7_arm64.deb",
-        "size": 196221640,
-        "sha256": "6bc863db5da0664feb3811e27d04a9afe6ae617d3ed7516b092d773bc7d44ac7"
+        "filename": "claude-desktop_19.56994.1_arm64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.56994.1_arm64.deb",
+        "size": 178151816,
+        "sha256": "1d48503d285e4327775e5caf5b402f8f0fa7137ecf260ba12174ad8628b86427"
       }
     }
   },
   "windows": {
-    "version": "19.39161.7",
+    "version": "19.56994.1",
     "packages": {
       "x64": {
-        "filename": "Claude-Desktop-19.39161.7-win-x64.msix",
-        "url": "https://downloads.claude.ai/releases/win32/x64/19.39161.7/Claude-8886f361d995f1da5d3c7526d77094a0002371a4.msix",
-        "size": 333061466
+        "filename": "Claude-Desktop-19.56994.1-win-x64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/x64/19.56994.1/Claude-2725f49e33ce3f892f8eaae5d66e86c1209260b5.msix",
+        "size": 311777463
       },
       "arm64": {
-        "filename": "Claude-Desktop-19.39161.7-win-arm64.msix",
-        "url": "https://downloads.claude.ai/releases/win32/arm64/19.39161.7/Claude-8886f361d995f1da5d3c7526d77094a0002371a4.msix",
-        "size": 319261120
+        "filename": "Claude-Desktop-19.56994.1-win-arm64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/arm64/19.56994.1/Claude-2725f49e33ce3f892f8eaae5d66e86c1209260b5.msix",
+        "size": 298043152
       }
     }
   },
   "macos": {
-    "version": "19.39161.7",
+    "version": "19.56994.1",
     "packages": {
       "universal": {
-        "filename": "Claude-Desktop-19.39161.7-macos-universal.zip",
-        "url": "https://downloads.claude.ai/releases/darwin/universal/19.39161.7/Claude-8886f361d995f1da5d3c7526d77094a0002371a4.zip",
-        "size": 441629485
+        "filename": "Claude-Desktop-19.56994.1-macos-universal.zip",
+        "url": "https://downloads.claude.ai/releases/darwin/universal/19.56994.1/Claude-2725f49e33ce3f892f8eaae5d66e86c1209260b5.zip",
+        "size": 415996499
       }
     }
   },
   "chrome": {
-    "version": "1.0.121",
+    "version": "1.0.122",
     "packages": {
       "extension": {
-        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_121_0.crx",
-        "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOxK9Qm15twv1jutgL0FauJqbqFgM0PYgV_yCTsObQlnDGe-EFOmkNcMDCQ2ZaKWq_P1R9VNHk4GF_rmBO9cNgXkghVPg0YLkSrjgyzkYOJCb_Hc7S34lhTNgCJbEWYAMZSmuWiTuHfk93lTrWQy1IfBP0aCFKjtA/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_121_0.crx",
-        "size": 7790951,
-        "sha256": "fc4ddf047ac7ad84fab50278925d040695fa28096779974838b9bd3f279ad36f"
+        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_122_0.crx",
+        "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MP3u-PaArK_lvk9vuzANjSwXQYmyZ3Nnq64cPb186woz7Nvh6Bhq_dQsHBl2AYTzdtjftkt0WS-7d0uUxaj6iagSu46KOwqWZEREiS8Fv7v5XlzD2E8QalTujem-JZJAMZSmuVeWFB1xo4eO2Riw0szeF5eBID-AQ/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_122_0.crx",
+        "size": 7796609,
+        "sha256": "212029ce7543268870bec99c28e13bba482e9ea6226157c3356b27ffa6f4519a"
       }
     }
   }
