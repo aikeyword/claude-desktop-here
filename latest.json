@@ -1,54 +1,54 @@
 {
   "linux": {
-    "version": "19.56994.1",
+    "version": "20.3155.1",
     "packages": {
       "amd64": {
-        "filename": "claude-desktop_19.56994.1_amd64.deb",
-        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.56994.1_amd64.deb",
-        "size": 186892376,
-        "sha256": "6e21df9869669ed53585bf2c6d16e8b8d8f07a5eb26d259f2bd3b2490fe887b0"
+        "filename": "claude-desktop_20.3155.1_amd64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.3155.1_amd64.deb",
+        "size": 191152460,
+        "sha256": "b4182c37a38a98a48b48e0d578f4a5af97ec6994f9dc590a3487ee0ec4276a82"
       },
       "arm64": {
-        "filename": "claude-desktop_19.56994.1_arm64.deb",
-        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.56994.1_arm64.deb",
-        "size": 178151816,
-        "sha256": "1d48503d285e4327775e5caf5b402f8f0fa7137ecf260ba12174ad8628b86427"
+        "filename": "claude-desktop_20.3155.1_arm64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.3155.1_arm64.deb",
+        "size": 182859596,
+        "sha256": "720978eb8ae541f20a95afa235dabae9e5bda75112775bf9db9ff207949ca948"
       }
     }
   },
   "windows": {
-    "version": "19.56994.1",
+    "version": "20.3155.1",
     "packages": {
       "x64": {
-        "filename": "Claude-Desktop-19.56994.1-win-x64.msix",
-        "url": "https://downloads.claude.ai/releases/win32/x64/19.56994.1/Claude-2725f49e33ce3f892f8eaae5d66e86c1209260b5.msix",
-        "size": 311777463
+        "filename": "Claude-Desktop-20.3155.1-win-x64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/x64/20.3155.1/Claude-36341367c8cb1f07dc05a61b28902830e86018f4.msix",
+        "size": 318793000
       },
       "arm64": {
-        "filename": "Claude-Desktop-19.56994.1-win-arm64.msix",
-        "url": "https://downloads.claude.ai/releases/win32/arm64/19.56994.1/Claude-2725f49e33ce3f892f8eaae5d66e86c1209260b5.msix",
-        "size": 298043152
+        "filename": "Claude-Desktop-20.3155.1-win-arm64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/arm64/20.3155.1/Claude-36341367c8cb1f07dc05a61b28902830e86018f4.msix",
+        "size": 304620126
       }
     }
   },
   "macos": {
-    "version": "19.56994.1",
+    "version": "20.3155.1",
     "packages": {
       "universal": {
-        "filename": "Claude-Desktop-19.56994.1-macos-universal.zip",
-        "url": "https://downloads.claude.ai/releases/darwin/universal/19.56994.1/Claude-2725f49e33ce3f892f8eaae5d66e86c1209260b5.zip",
-        "size": 415996499
+        "filename": "Claude-Desktop-20.3155.1-macos-universal.zip",
+        "url": "https://downloads.claude.ai/releases/darwin/universal/20.3155.1/Claude-36341367c8cb1f07dc05a61b28902830e86018f4.zip",
+        "size": 426227413
       }
     }
   },
   "chrome": {
-    "version": "1.0.123",
+    "version": "1.0.124",
     "packages": {
       "extension": {
-        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_123_0.crx",
-        "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MPWrwsVhcfN8CRtb6GWz63zfZ1NNM1RDIOz2iRRjPxxJheyG8ARp-2ihVidqE3Eu-MV2R8dP1_S35KFM82jpZdUHwm3qnR75sTa95doqZS2TLzlww-8h3WAUsQW_tzBAMZSmuURiU_YqPUPLG5hXwv6EQGt2ieR2w/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_123_0.crx",
-        "size": 7812134,
-        "sha256": "4d73c207de8d15ee6e084dca89448db494b39dd4630d3fd4619586c654613321"
+        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_124_0.crx",
+        "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MNF93ItgDvyEDo2eTh9nUBhZd-Q9GzDOSfLIBmZU0gQjL2Etmu16g4UNZjxXddi7Yzz1LcVMx34OaF94vOA6hTe9NZ6Lv2zJJ17lINbAEPo6-oMS2GkoWGlS02LGEjuAMZSmuUSCIAdqN0molngJd78Kfw1ks_yUQ/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_124_0.crx",
+        "size": 7818354,
+        "sha256": "fa044c817b419b76ed64508ec3e76df626a2915c9d5b924067767967999c340e"
       }
     }
   }
