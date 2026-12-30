@@ -1,54 +1,54 @@
 {
   "linux": {
-    "version": "20.3155.2",
+    "version": "20.10192.1",
     "packages": {
       "amd64": {
-        "filename": "claude-desktop_20.3155.2_amd64.deb",
-        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.3155.2_amd64.deb",
-        "size": 190710684,
-        "sha256": "e99991bef3885b50237c0abd65259d2c501f1d4f86638efc708320f0e9dbcdd0"
+        "filename": "claude-desktop_20.10192.1_amd64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.10192.1_amd64.deb",
+        "size": 198329108,
+        "sha256": "0c9cffaaa1a3d0f8e52b950351eeb9338f110a67ebf2a2dfedb017aed05a2b61"
       },
       "arm64": {
-        "filename": "claude-desktop_20.3155.2_arm64.deb",
-        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.3155.2_arm64.deb",
-        "size": 182428032,
-        "sha256": "0f4e299dbffd9cec7bc96be3cdfdbe4f0576fa1e24559f30caa27ff7ddb3ce67"
+        "filename": "claude-desktop_20.10192.1_arm64.deb",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.10192.1_arm64.deb",
+        "size": 190068276,
+        "sha256": "742553fe4c8b27408a54ab02e5e0366e8a3e135188966396da9e48cf98f4273e"
       }
     }
   },
   "windows": {
-    "version": "20.3155.2",
+    "version": "20.10192.1",
     "packages": {
       "x64": {
-        "filename": "Claude-Desktop-20.3155.2-win-x64.msix",
-        "url": "https://downloads.claude.ai/releases/win32/x64/20.3155.2/Claude-1847149e60d3b83cb48e04053a2fc80581d4eea5.msix",
-        "size": 318336453
+        "filename": "Claude-Desktop-20.10192.1-win-x64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/x64/20.10192.1/Claude-b81958af7ad0348194b33c2aca8125a96c00cdf9.msix",
+        "size": 326129147
       },
       "arm64": {
-        "filename": "Claude-Desktop-20.3155.2-win-arm64.msix",
-        "url": "https://downloads.claude.ai/releases/win32/arm64/20.3155.2/Claude-1847149e60d3b83cb48e04053a2fc80581d4eea5.msix",
-        "size": 304236566
+        "filename": "Claude-Desktop-20.10192.1-win-arm64.msix",
+        "url": "https://downloads.claude.ai/releases/win32/arm64/20.10192.1/Claude-b81958af7ad0348194b33c2aca8125a96c00cdf9.msix",
+        "size": 312055844
       }
     }
   },
   "macos": {
-    "version": "20.3155.1",
+    "version": "20.10192.1",
     "packages": {
       "universal": {
-        "filename": "Claude-Desktop-20.3155.1-macos-universal.zip",
-        "url": "https://downloads.claude.ai/releases/darwin/universal/20.3155.1/Claude-36341367c8cb1f07dc05a61b28902830e86018f4.zip",
-        "size": 426227413
+        "filename": "Claude-Desktop-20.10192.1-macos-universal.zip",
+        "url": "https://downloads.claude.ai/releases/darwin/universal/20.10192.1/Claude-b81958af7ad0348194b33c2aca8125a96c00cdf9.zip",
+        "size": 432804700
       }
     }
   },
   "chrome": {
-    "version": "1.0.125",
+    "version": "1.0.126",
     "packages": {
       "extension": {
-        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_125_0.crx",
-        "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOrv3seZ3zJHQifAp9JZGFK8_A4hvPfVZET7dKkVx5pMYLjv_Tn07M1JD9gnnKb5lDXmv-3MBYH7bGh8YKLLIy4oSkXSlgBeGa-l4XNwwCb_OeTyAu0ld6nNYwx3GYEAMZSmuUt37pXik4aKRyYSlcCPQWCK4nwsQ/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_125_0.crx",
-        "size": 7828513,
-        "sha256": "46e2a3549e58e935181105aae556d215db9e4f1c75c6a11cdca30596a43462c0"
+        "filename": "fcoeoabgfenejglbffodgkkbkcdhcgfn_1_0_126_0.crx",
+        "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MM4O8vimxU5DiFO5OOZKVPsiAlAiiFPh_SBFkc7SwCr0zKFRHMXQS75Qo-ySI-7W5V6Q38NV2EJPqR5AfgVKpaCPkwVVNUg2TMEpKIMG7B9xj3UMbLoGubIsdHueGMeAMZSmuUalk-iy9yorA884aFo6TjYXvjfmA/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_126_0.crx",
+        "size": 7831129,
+        "sha256": "18eae133efa62f323066d65aa6165b8f740c677d7f38aa64c3c593f8700856e6"
       }
     }
   }
